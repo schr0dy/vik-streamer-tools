@@ -1,3 +1,4 @@
+require('dotenv').config({ path: require('path').join(__dirname, '.env') });
 const { app, BrowserWindow, ipcMain, shell } = require('electron');
 const { autoUpdater } = require('electron-updater');
 const path   = require('path');
@@ -5,7 +6,7 @@ const fs     = require('fs');
 const http   = require('http');
 
 const CLIENT_ID     = '56z4r5k1uu0buqbugu2fiy6ov0uvax';
-const CLIENT_SECRET = 'uwjuaye2kc1e1o1g13utlm66giqmjp';
+const CLIENT_SECRET = process.env.TWITCH_CLIENT_SECRET;
 const REDIRECT_URI  = 'http://localhost:3517/callback';
 const REDIRECT_PORT = 3517;
 

@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vik's Streamer Tools</title>
+  <link rel="icon" href="src/favicon.ico" type="image/x-icon">
+  <meta name="description" content="Suite de herramientas premium para streamers de Twitch">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+
+  <!-- ─── TITLE BAR ─────────────────────────────────────────────────── -->
+  <div class="titlebar">
+    <div class="titlebar-drag">
+      <span class="titlebar-icon">⚡</span>
+      <span class="titlebar-name">Vik's Streamer Tools</span>
+    </div>
+    <div class="titlebar-controls">
+      <button id="btnMinimize" class="wc-btn">&#8211;</button>
+      <button id="btnMaximize" class="wc-btn">&#9633;</button>
+      <button id="btnClose"    class="wc-btn wc-close">&#10005;</button>
+    </div>
+  </div>
+
+  <!-- ─── UPDATE BANNER ───────────────────────────────────────────────── -->
+  <div id="updateBanner" class="update-banner hidden">
+    <span class="update-banner-icon">🔄</span>
+    <div class="update-banner-info">
+      <span id="updateBannerTitle">Hay una actualización disponible</span>
+      <span id="updateBannerVersion" class="update-banner-version"></span>
+    </div>
+    <div id="updateProgressWrap" class="update-progress-wrap hidden">
+      <div class="update-progress-track"><div id="updateProgressFill" class="update-progress-fill"></div></div>
+      <span id="updateProgressPct">0%</span>
+    </div>
+    <button id="updateInstallBtn" class="update-install-btn hidden">⚡ Reiniciar y actualizar</button>
+    <button id="updateDismissBtn" class="update-dismiss-btn" title="Cerrar">✕</button>
+  </div>
+
+  <!-- ─── LOGIN PAGE ────────────────────────────────────────────────── -->
+  <div id="loginPage" class="login-page">
+    <div class="login-glow"></div>
+    <div class="login-card">
+      <div class="login-logo">🎮</div>
+      <h1 class="login-title">Vik's Streamer Tools</h1>
+      <p class="login-sub">Tu suite de herramientas para Twitch</p>
+      <button id="loginBtn" class="btn-twitch">
+        <svg class="twitch-svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/>
+        </svg>
+        Conectar con Twitch
+      </button>
+      <p class="login-note">Se abrirá una ventana para autenticarte con Twitch</p>
+    </div>
+  </div>
+
+  <!-- ─── MAIN APP ──────────────────────────────────────────────────── -->
+  <div id="mainApp" class="main-app hidden">
+
+    <!-- Sidebar -->
+    <nav class="sidebar">
+
+      <!-- Profile -->
+      <div class="sidebar-profile">
+        <img id="profileAvatar" class="profile-avatar" src="" alt="Avatar">
+        <div class="profile-info">
+          <span id="profileName" class="profile-name">Cargando...</span>
+          <span id="liveIndicator" class="live-badge hidden">🔴 EN VIVO</span>
+        </div>
+      </div>
+
+      <!-- Stats (with blur toggle) -->
+      <div class="sidebar-stats" id="sidebarStats">
+        <div class="sidebar-stats-label">
+          ESTADÍSTICAS
+          <button id="toggleStatsBlur" class="eye-btn" title="Ocultar / mostrar estadísticas">👁️</button>
+        </div>
+        <div class="sidebar-stats-values" id="sidebarStatsValues">
+          <div class="sidebar-stats-grid">
+            <div class="sidebar-stat">
+              <div class="sidebar-stat-val" id="sidebarViewers">—</div>
+              <div class="sidebar-stat-lbl">VIEWERS</div>
+            </div>
+            <div class="sidebar-stat">
+              <div class="sidebar-stat-val" id="sidebarFollowers">—</div>
+              <div class="sidebar-stat-lbl">SEGUIDORES</div>
+            </div>
+            <div class="sidebar-stat">
+              <div class="sidebar-stat-val" id="sidebarSubs">—</div>
+              <div class="sidebar-stat-lbl">SUBS</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VOD Marker (visible solo en directo) -->
+      <div class="sidebar-marker hidden" id="markerArea">
+        <div class="sidebar-stats-label" style="margin-bottom:8px">📍 VOD MARKER</div>
+        <input id="markerDesc" type="text" class="input" placeholder="Descripción del momento..." style="margin-bottom:6px;font-size:12px;height:30px;padding:4px 8px">
+        <button id="markerBtn" class="btn-marker" disabled>🎯 Crear Marker</button>
+      </div>
+
+      <!-- Nav -->
+      <div class="sidebar-nav">
+        <button class="nav-btn" data-page="stats">
+          <span class="nav-icon">📊</span>
+          <span class="nav-label">Estadísticas</span>
+        </button>
+        <button class="nav-btn" data-page="sorteos">
+          <span class="nav-icon">🎉</span>
+          <span class="nav-label">Sorteos</span>
+        </button>
+        <button class="nav-btn" data-page="chat">
+          <span class="nav-icon">💬</span>
+          <span class="nav-label">Chat en vivo</span>
+        </button>
+        <button class="nav-btn" data-page="ajustes">
+          <span class="nav-icon">⚙️</span>
+          <span class="nav-label">Ajustes</span>
+        </button>
+      </div>
+
+      <button id="summaryBtn" class="nav-btn summary-nav-btn hidden">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Ver resumen de sesión</span>
+      </button>
+      <button id="logoutBtn" class="nav-btn nav-logout">
+        <span class="nav-icon">🚪</span>
+        <span class="nav-label">Cerrar sesión</span>
+      </button>
+    </nav>
+
+    <!-- Content -->
+    <main class="content">
+
+      <!-- ── ESTADÍSTICAS ─────────────────────────────────────────── -->
+      <div id="statsPage" class="page hidden">
+        <div class="page-header">
+          <h1 class="page-title">📊 Estadísticas</h1>
+          <p class="page-sub">Información en tiempo real de tu canal</p>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">👁️</div>
+            <div class="stat-value" id="statViewers">—</div>
+            <div class="stat-label">Viewers</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">❤️</div>
+            <div class="stat-value" id="statFollowers">—</div>
+            <div class="stat-label">Seguidores</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">⭐</div>
+            <div class="stat-value" id="statSubs">—</div>
+            <div class="stat-label">Suscriptores</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🎮</div>
+            <div class="stat-value" id="statStatus">Offline</div>
+            <div class="stat-label">Estado</div>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-row">
+            <span class="info-label">Título del stream</span>
+            <input type="text" id="infoTitleInput" class="input info-input" placeholder="Título...">
+          </div>
+          <div class="info-row" style="position:relative">
+            <span class="info-label">Categoría</span>
+            <div class="info-input-wrapper">
+              <input type="text" id="infoGameInput" class="input info-input" placeholder="Buscar categoría..." autocomplete="off">
+              <div id="categoryDropdown" class="category-dropdown hidden"></div>
+            </div>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Idioma</span>
+            <span class="info-val" id="infoLang">—</span>
+          </div>
+        </div>
+        <div class="stats-actions" style="display:flex;gap:10px;margin-bottom:20px;">
+          <button id="refreshStatsBtn" class="btn-secondary">🔄 Actualizar estadísticas</button>
+          <button id="saveStreamInfoBtn" class="btn-primary" style="margin-left:auto;">💾 Guardar Info</button>
+        </div>
+      </div>
+
+      <!-- ── SORTEOS ───────────────────────────────────────────────── -->
+      <div id="sorteosPage" class="page hidden">
+        <div class="sorteos-layout">
+
+          <!-- Left: config -->
+          <div class="sorteos-main">
+            <div class="page-header">
+              <h1 class="page-title">🎉 Sorteos</h1>
+              <p class="page-sub">Realiza sorteos combinando seguidores, suscriptores, chat en vivo y listas manuales.</p>
+            </div>
+
+            <!-- Sources -->
+            <div class="card">
+              <div class="card-label">FUENTES DE PARTICIPANTES <span class="pill">MULTISELECCIÓN</span></div>
+              <div class="sources-grid">
+                <button class="source-btn" id="srcSeguidores"   data-source="seguidores">
+                  <span class="src-icon">❤️</span><span>Seguidores</span>
+                </button>
+                <button class="source-btn" id="srcSuscriptores" data-source="suscriptores">
+                  <span class="src-icon">⭐</span><span>Suscriptores</span>
+                </button>
+                <button class="source-btn" id="srcChat"         data-source="chat">
+                  <span class="src-icon">💬</span><span>Chat</span>
+                </button>
+                <button class="source-btn" id="srcManual"       data-source="manual">
+                  <span class="src-icon">📋</span><span>Manual</span>
+                </button>
+              </div>
+              <p class="note-text">
+                * Un participante de Twitch <strong>solo obtendrá 1 participación</strong>, aunque cumpla varios requisitos.
+                A las personas añadidas vía Lista Manual se les permite duplicarse.
+              </p>
+            </div>
+
+            <!-- Weights (visible when Suscriptores is active) -->
+            <div class="card" id="weightsCard" style="display:none">
+              <div class="card-label" style="display:flex;align-items:center;justify-content:space-between">
+                <span>MULTIPLICADORES DE PROBABILIDAD</span>
+                <label class="toggle-label">
+                  <input type="checkbox" id="weightsEnabled">
+                  <span>Activar</span>
+                </label>
+              </div>
+              <p class="note-text" style="margin-bottom:12px">Los suscriptores tendrán más tickets según su Tier al sortear.</p>
+              <div class="weights-grid">
+                <div class="weight-item">
+                  <div class="weight-tier">Tier 1</div>
+                  <input type="number" id="weightT1" class="input" value="2" min="1" max="20">
+                  <div class="weight-x">entradas</div>
+                </div>
+                <div class="weight-item">
+                  <div class="weight-tier">Tier 2</div>
+                  <input type="number" id="weightT2" class="input" value="3" min="1" max="20">
+                  <div class="weight-x">entradas</div>
+                </div>
+                <div class="weight-item">
+                  <div class="weight-tier">Tier 3</div>
+                  <input type="number" id="weightT3" class="input" value="5" min="1" max="20">
+                  <div class="weight-x">entradas</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Chat keyword (visible when Chat is active) -->
+            <div class="card" id="chatKeywordCard" style="display:none">
+              <div class="card-label">PALABRA CLAVE CHAT</div>
+              <input id="chatKeyword" type="text" class="input" placeholder="Ej: !sorteo  (vacío = todos los mensajes)">
+            </div>
+
+            <!-- Manual list -->
+            <div class="card" id="manualListCard" style="display:none">
+              <div class="card-label">LISTA MANUAL DE PARTICIPANTES</div>
+              <textarea id="manualList" class="textarea" placeholder="Escribe o pega los nombres aquí..."></textarea>
+              <div class="sep-row">
+                <label class="form-label">Separador:</label>
+                <input id="separator" type="text" class="input small" value="\n">
+                <span class="muted">Usa \n para salto de línea, \t para tabulación</span>
+              </div>
+            </div>
+
+            <!-- Winners count -->
+            <div class="card">
+              <div class="card-label">NÚMERO DE GANADORES</div>
+              <input id="numWinners" type="number" class="input small" value="1" min="1" max="100">
+            </div>
+
+            <!-- Dynamic action row -->
+            <div class="action-row" id="actionRow">
+              <button id="loadParticipantsBtn" class="btn-secondary flex1" style="display:none">📥 Cargar Participantes</button>
+              <button id="chatListenBtn"       class="btn-secondary flex1" style="display:none">🎙️ Iniciar escucha</button>
+              <button id="viewParticipantsBtn" class="btn-secondary flex1">👥 Ver participantes</button>
+            </div>
+            <p id="chatStatusText" class="muted small-text" style="text-align:center;margin-bottom:10px;display:none"></p>
+            <button id="sortearBtn" class="btn-primary sortear-btn">
+              🎰 ¡Sortear! <span id="participantCount">(0)</span>
+            </button>
+          </div>
+
+          <!-- Right panel -->
+          <div class="sorteos-panel">
+
+            <div class="winner-box" id="winnerBox">
+              <div class="winner-empty">
+                <span class="winner-empty-icon">🏆</span>
+                <p>El ganador aparecerá aquí</p>
+              </div>
+            </div>
+
+            <div class="history-box">
+              <div class="history-header">
+                <div class="card-label" style="margin:0">Historial de ganadores</div>
+                <button id="clearHistoryBtn" class="btn-ghost btn-tiny">Limpiar</button>
+              </div>
+              <div id="historyList" class="history-list">
+                <p class="muted small-text">Sin sorteos todavía</p>
+              </div>
+            </div>
+
+            <div class="participants-panel hidden" id="participantsPanel">
+              <div class="card-label">Participantes inscritos (<span id="participantsPanelCount">0</span>)</div>
+              <div id="participantsPanelList" class="plist"></div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ── CHAT EN VIVO ──────────────────────────────────────────── -->
+      <div id="chatPage" class="page hidden">
+        <div class="page-header chat-header">
+          <div>
+            <h1 class="page-title">💬 Chat en vivo</h1>
+          </div>
+          <div class="chat-controls">
+            <span id="chatBadge" class="status-badge offline">Desconectado</span>
+            <button id="clearChatBtn"   class="btn-ghost">🗑️ Limpiar</button>
+          </div>
+        </div>
+        <div class="chat-filters">
+          <button class="chat-mode-btn" id="btnSubMode" title="Activar/desactivar modo solo suscriptores">🌟 Solo subs</button>
+          <button class="chat-mode-btn" id="btnEmoteMode" title="Activar/desactivar modo solo emotes">😄 Solo emotes</button>
+          <label class="filter-label"><input type="checkbox" id="autoScroll" checked> Auto-scroll</label>
+          <span id="chatParticipantCount" class="muted small-text"></span>
+        </div>
+        <div class="chat-layout">
+          <div class="chat-main">
+            <div id="chatMessages" class="chat-box"></div>
+          </div>
+          <div class="user-inspector hidden" id="userInspector">
+            <div class="inspector-header">
+              <span class="inspector-title">👤 Inspector</span>
+              <button id="closeInspector" class="btn-ghost btn-tiny">✕</button>
+            </div>
+            <div id="inspectorContent" class="inspector-content"></div>
+          </div>
+        </div>
+
+        <!-- Chat input bar -->
+        <div class="chat-input-bar">
+          <div class="chat-input-wrap">
+            <input type="text" id="chatInput" class="input chat-input"
+                   placeholder="Escribe un mensaje… (Intro para enviar)"
+                   maxlength="500" autocomplete="off" spellcheck="true">
+            <span id="chatInputCount" class="chat-input-count">0/500</span>
+          </div>
+          <button id="chatSendBtn" class="btn-primary chat-send-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+            Enviar
+          </button>
+        </div>
+      </div>
+
+      <!-- ── AJUSTES ───────────────────────────────────────────────── -->
+      <div id="ajustesPage" class="page hidden">
+        <div class="page-header">
+          <h1 class="page-title">⚙️ Ajustes</h1>
+          <p class="page-sub">Configuración de la aplicación</p>
+        </div>
+        <div class="card">
+          <div class="card-label">CUENTA</div>
+          <div class="ajustes-user">
+            <img id="ajustesAvatar" class="profile-avatar" src="" alt="">
+            <div>
+              <div id="ajustesName"  style="font-weight:600"></div>
+              <div id="ajustesLogin" class="muted small-text"></div>
+            </div>
+          </div>
+          <button id="ajustesLogoutBtn" class="btn-danger" style="margin-top:16px">🚪 Cerrar sesión</button>
+        </div>
+        <div class="card">
+          <div class="card-label">INFORMACIÓN</div>
+          <p class="info-text">Vik's Streamer Tools v1.1.0</p>
+          <p class="info-text muted">Desarrollado con ❤️ para streamers de Twitch</p>
+        </div>
+        <div class="card">
+          <div class="card-label">🤖 FILTRO ANTI-BOTS</div>
+          <p class="muted small-text" style="margin-bottom:14px">Excluye cuentas nuevas de los sorteos para prevenir la creación masiva de cuentas.</p>
+          <div class="form-label" style="margin-bottom:8px">Antigüedad mínima de la cuenta</div>
+          <div class="antibot-grid">
+            <button class="antibot-opt active" data-hours="0">Desactivado</button>
+            <button class="antibot-opt" data-hours="24">24 horas</button>
+            <button class="antibot-opt" data-hours="48">48 horas</button>
+            <button class="antibot-opt" data-hours="168">7 días</button>
+            <button class="antibot-opt" data-hours="720">30 días</button>
+          </div>
+          <div class="form-label" style="margin:14px 0 8px">Aplicar a estas fuentes</div>
+          <div style="display:flex;gap:16px;flex-wrap:wrap">
+            <label class="filter-label"><input type="checkbox" id="antibotSeg" checked> Seguidores</label>
+            <label class="filter-label"><input type="checkbox" id="antibotSub" checked> Suscriptores</label>
+            <label class="filter-label"><input type="checkbox" id="antibotChat" checked> Chat</label>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;margin-top:16px">
+            <button id="antibotApplyBtn" class="btn-primary" style="flex:1">✅ Aplicar configuración</button>
+            <span id="antibotStatus" class="muted small-text"></span>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ─── SORTEO SPIN OVERLAY ───────────────────────────────────────── -->
+  <div id="sorteoOverlay" class="sorteo-overlay hidden">
+    <div class="sorteo-card">
+      <p class="sorteo-hint">Seleccionando ganador...</p>
+      <div id="sorteoName" class="sorteo-name">...</div>
+      <div class="sorteo-glow"></div>
+    </div>
+  </div>
+
+  <!-- ─── WINNER CELEBRATION OVERLAY ───────────────────────────────── -->
+  <div id="celebrationOverlay" class="celebration-overlay hidden">
+    <canvas id="celebrationCanvas" class="celebration-canvas"></canvas>
+    <div class="celebration-card">
+      <button id="closeCelebration" class="celebration-close" title="Cerrar">✕</button>
+      <div class="celebration-trophy">🏆</div>
+      <div id="celebrationLabel"  class="celebration-label">GANADOR</div>
+      <div id="celebrationName"   class="celebration-name">—</div>
+      <div id="celebrationSource" class="celebration-source"></div>
+    </div>
+  </div>
+
+  <!-- ─── POST-STREAM SUMMARY OVERLAY ──────────────────────────── -->
+  <div id="postStreamOverlay" class="poststream-overlay hidden">
+    <div class="poststream-card">
+      <button id="closePostStream" class="celebration-close" title="Cerrar">✕</button>
+      <div class="poststream-icon">📊</div>
+      <h2 class="poststream-title">Resumen de sesión</h2>
+      <div class="poststream-grid">
+        <div class="poststream-stat">
+          <div class="poststream-val" id="pssDuration">—</div>
+          <div class="poststream-lbl">Duración</div>
+        </div>
+        <div class="poststream-stat">
+          <div class="poststream-val" id="pssPeakViewers">—</div>
+          <div class="poststream-lbl">Pico viewers</div>
+        </div>
+        <div class="poststream-stat poststream-highlight">
+          <div class="poststream-val" id="pssNewFollowers">—</div>
+          <div class="poststream-lbl">Nuevos seguidores</div>
+        </div>
+        <div class="poststream-stat poststream-highlight">
+          <div class="poststream-val" id="pssNewSubs">—</div>
+          <div class="poststream-lbl">Nuevos subs</div>
+        </div>
+        <div class="poststream-stat">
+          <div class="poststream-val" id="pssSorteos">—</div>
+          <div class="poststream-lbl">Sorteos</div>
+        </div>
+        <div class="poststream-stat">
+          <div class="poststream-val" id="pssMarkers">—</div>
+          <div class="poststream-lbl">Markers</div>
+        </div>
+      </div>
+      <button id="pssExport" class="btn-secondary" style="margin-top:20px;width:100%">📋 Copiar resumen</button>
+    </div>
+  </div>
+
+  <!-- ─── TOAST CONTAINER ───────────────────────────────────────── -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="src/app.js"></script>
+</body>
+</html>

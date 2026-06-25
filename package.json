@@ -1,6 +1,6 @@
 {
   "name": "viks-streamer-tools",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Herramientas premium para streamers de Twitch",
   "main": "main.js",
   "scripts": {

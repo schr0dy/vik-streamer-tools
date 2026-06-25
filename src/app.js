@@ -194,7 +194,32 @@ function showMainApp() {
 function setupAutoUpdater() {
   if (!window.api.onUpdateAvailable) return;
 
+  // Cargar versión en los Ajustes
+  window.api.getAppVersion().then(v => {
+    $('ajustesAppVersion').textContent = `v${v}`;
+  });
+
+  // Botón manual de comprobar actualizaciones
+  const btnCheck = $('btnCheckUpdates');
+  if (btnCheck) {
+    btnCheck.addEventListener('click', async () => {
+      btnCheck.disabled = true;
+      btnCheck.textContent = 'Buscando...';
+      const hasUpdate = await window.api.checkUpdate();
+      if (!hasUpdate) {
+        btnCheck.textContent = 'Estás en la última versión';
+        setTimeout(() => {
+          btnCheck.disabled = false;
+          btnCheck.textContent = 'Buscar actualizaciones';
+        }, 3000);
+      }
+    });
+  }
+
   window.api.onUpdateAvailable((info) => {
+    if (btnCheck) {
+      btnCheck.textContent = 'Actualización encontrada';
+    }
     $('updateBannerVersion').textContent = `v${info.version}`;
     $('updateBannerTitle').textContent   = 'Hay una actualización disponible — descargando…';
     $('updateBanner').classList.remove('hidden');
@@ -212,6 +237,9 @@ function setupAutoUpdater() {
     $('updateProgressWrap').classList.add('hidden');
     $('updateBannerTitle').textContent   = `✅ Lista: v${info.version} — reinicia para actualizar`;
     $('updateInstallBtn').classList.remove('hidden');
+    if (btnCheck) {
+      btnCheck.textContent = 'Lista para instalar';
+    }
   });
 
   $('updateInstallBtn').addEventListener('click', () => window.api.installUpdate());

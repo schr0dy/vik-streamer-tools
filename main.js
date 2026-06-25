@@ -92,6 +92,12 @@ app.on('window-all-closed', () => {
 
 // ── IPC: Misc ────────────────────────────────────────────────
 ipcMain.handle('app:version',    () => app.getVersion());
+ipcMain.handle('update:check',   () => {
+  if (app.isPackaged) {
+    return autoUpdater.checkForUpdatesAndNotify().then(() => true).catch(() => false);
+  }
+  return Promise.resolve(false);
+});
 ipcMain.handle('update:install', () => autoUpdater.quitAndInstall());
 ipcMain.handle('open:external',  (_, url) => shell.openExternal(url));
 

@@ -671,6 +671,9 @@ async function doSorteo() {
     if (!seen.has(key)) { seen.add(key); winners.push(p); if (winners.length >= n) break; }
   }
 
+  // Attach ticket count to each winner for display
+  winners.forEach(w => { w._tickets = getTicketsForParticipant(w); });
+
   const names = S.loadedParticipants.map(p => p.name);
   await animateSorteo(names, winners[0].name);
   displayWinnersSmall(winners);
@@ -701,6 +704,20 @@ async function animateSorteo(names, finalWinner) {
   });
 }
 
+function getTicketsForParticipant(p) {
+  if (S.weightsEnabled && p._tierKey) return S.weightTier[p._tierKey] || 1;
+  return 1;
+}
+
+// Returns the source label for a winner, appending ticket info only if extras are active
+function formatWinnerSource(w) {
+  let label = w.sourceLabel;
+  const extras = [];
+  if (S.weightsEnabled && w._tickets > 1) extras.push(`${w._tickets} entradas`);
+  if (extras.length) label += ' · ' + extras.join(', ');
+  return label;
+}
+
 function displayWinnersSmall(winners) {
   const box = $('winnerBox');
   box.classList.add('has-winner');
@@ -710,7 +727,7 @@ function displayWinnersSmall(winners) {
         <span class="winner-crown">👑</span>
         <div class="winner-tag">GANADOR</div>
         <div class="winner-name">${esc(winners[0].name)}</div>
-        <div class="winner-source">Fuente: ${esc(winners[0].sourceLabel)}</div>
+        <div class="winner-source">Fuente: ${esc(formatWinnerSource(winners[0]))}</div>
       </div>`;
   } else {
     box.innerHTML = `
@@ -726,7 +743,7 @@ function displayWinnersSmall(winners) {
 function showCelebration(winners) {
   $('celebrationLabel') .textContent = winners.length === 1 ? 'GANADOR' : 'GANADORES';
   $('celebrationSource').textContent = winners.length === 1
-    ? `Fuente: ${winners[0].sourceLabel}`
+    ? `Fuente: ${formatWinnerSource(winners[0])}`
     : `${winners.length} ganadores`;
   if (winners.length === 1) {
     $('celebrationName').textContent = winners[0].name;

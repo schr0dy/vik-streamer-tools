@@ -1,6 +1,6 @@
 {
   "name": "viks-streamer-tools",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "Herramientas premium para streamers de Twitch",
   "main": "main.js",
   "scripts": {
@@ -11,7 +11,7 @@
   },
   "build": {
     "appId": "com.vik.streamertools",
-    "productName": "Viks Streamer Tools",
+    "productName": "Vik Streamer Tools",
     "directories": {
       "output": "dist"
     },
